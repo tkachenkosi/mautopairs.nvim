@@ -68,7 +68,7 @@ function M.setup(options)
   for open_ch in pairs(PAIRS) do
     vim.keymap.set("i", open_ch, function()
       return handle_pair(open_ch)
-    end, { expr = true })
+    end, { expr = true, desc = "Auto pair: " .. open_ch })
   end
 
 end
