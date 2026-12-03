@@ -7,20 +7,15 @@ local default_pairs = {
   ["{"] = "}",
   ['"'] = '"',
   ["'"] = "'",
-  -- ["<"] = ">",  -- убрано: конфликтует с операторами сравнения
 }
 
 local PAIRS = {}
 
--- подсчет символов
+-- Оптимизированный подсчет символов на чистом Lua
 local function count(s, ch)
-  local n = 0
-  local i = s:find(ch, 1, true)
-  while i do
-    n = n + 1
-    i = s:find(ch, i + 1, true)
-  end
-  return n
+    -- vim.pesc экранирует спецсимволы regex, если ch вдруг окажется ими
+    local _, n = s:gsub(vim.pesc(ch), "")
+    return n
 end
 
 -- Основная логика вставки
@@ -30,7 +25,6 @@ local function handle_pair(open_ch)
 
 	local col =	vim.api.nvim_win_get_cursor(0)[2]
   local line = vim.api.nvim_get_current_line()
-
   local left, right = line:sub(1, col), line:sub(col + 1)
 
 	-- count char - количество открывающих и закрывающий скобок
@@ -48,18 +42,9 @@ local function handle_pair(open_ch)
 
   if wol - wcl == 0 and wcr - wor == 0 then
 		-- оборачиваем слово только для двойныых кавычек
-		local wa = vim.fn.matchstr(line:sub(col + 1), '^\\k*')
+		local wa = vim.fn.matchstr(right, '^\\k*')
     if wa ~= '' then
-			-- для оптимизации выделяем подстроку с лева здесь
-			local wb = vim.fn.matchstr(line:sub(1, col), '\\k*$')
-			if wb ~= '' and open_ch ~= "'" then
-				-- обрамляем слово кавычками
-				local del_back = string.rep("<C-h>", vim.fn.strchars(wb))
-				local del_fwd  = string.rep("<Del>", vim.fn.strchars(wa))
-				return del_back .. del_fwd .. open_ch .. wb .. wa .. close_ch
-			else
-				return open_ch
-			end
+			return open_ch
 		end
     return open_ch .. close_ch .. "<Left>"
   end
