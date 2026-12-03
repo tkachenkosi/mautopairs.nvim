@@ -29,24 +29,19 @@ local function handle_pair(open_ch)
 
 	-- count char - количество открывающих и закрывающий скобок
 	local wol, wor = count(left, open_ch), count(right, open_ch)
-	local wcl, wcr
 	if open_ch == close_ch then
 		-- не четное количество кавычек с любой стороны
 		if wol % 2 ~= 0 or wor % 2 ~= 0 then
 			return open_ch
 		end
-		wcl, wcr = wol, wor
-	else
-		wcl, wcr = count(left, close_ch), count(right, close_ch)
 	end
 
-  if wol - wcl == 0 and wcr - wor == 0 then
+  if wol - count(left, close_ch) == 0 and count(right, close_ch) - wor == 0 then
 		-- оборачиваем слово только для двойныых кавычек
-		local wa = vim.fn.matchstr(right, '^\\k*')
-    if wa ~= '' then
+    if vim.fn.matchstr(right, '^\\k*') ~= '' then
 			return open_ch
 		end
-    return open_ch .. close_ch .. "<Left>"
+    return open_ch .. close_ch .. "<C-G>U<Left>"
   end
 
   return open_ch
@@ -61,7 +56,8 @@ function M.setup(options)
     -- поддержка плоского формата (backward-compat): { ["("] = ")", ... }
     user_pairs = {}
     for k, v in pairs(options) do
-      if type(k) == "string" and #k == 1 and type(v) == "string" and #v == 1 then
+      -- if type(k) == "string" and #k == 1 and type(v) == "string" and #v == 1 then
+      if type(k) == "string" and type(v) == "string" then
         user_pairs[k] = v
       end
     end
